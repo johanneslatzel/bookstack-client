@@ -82,6 +82,28 @@ describe('caching and typed reads', () => {
         expect(fetchFn).toHaveBeenCalledTimes(1);
     });
 
+    it('caches page details through getPageDetail', async () => {
+        const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(
+            json({
+                id: 9,
+                name: 'P',
+                raw_html: '<p>x</p>',
+                editor: 'wysiwyg',
+                updated_at: '2026-12-01T10:00:00Z',
+                revision_count: 2,
+            }),
+        );
+        const client = makeClient(fetchFn);
+        expect(await client.getPageDetail(9)).toMatchObject({
+            raw_html: '<p>x</p>',
+            editor: 'wysiwyg',
+            updated_at: '2026-12-01T10:00:00Z',
+            revision_count: 2,
+        });
+        await client.getPageDetail(9);
+        expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+
     it('does not cache a read that started before clearCache', async () => {
         const resolvers: Array<(response: Response) => void> = [];
         const fetchFn = vi.fn<typeof fetch>(

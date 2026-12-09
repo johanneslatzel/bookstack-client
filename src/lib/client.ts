@@ -1,4 +1,5 @@
 import { AsyncCache } from './cache.js';
+import type { PageDetail } from './page-source.js';
 import type { BookstackConfig } from './config.js';
 import {
     BookstackClientConfiguration,
@@ -113,15 +114,6 @@ export type JsonObject = Record<string, unknown>;
 interface BookstackList {
     data?: JsonObject[];
     total?: number;
-}
-
-/** Page detail fields used by the typed read API. */
-interface PageDetail {
-    id?: number;
-    name?: string;
-    slug?: string;
-    markdown?: string;
-    html?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -461,9 +453,14 @@ export class BookstackClient {
         return Object.freeze((await this.listAllPages()).filter((page) => page.bookId === id));
     }
 
+    /** Reads one page detail including editor source and revision metadata (id or slug). Cached. */
+    async getPageDetail(page: number | string): Promise<PageDetail> {
+        return this.pageDetail(page);
+    }
+
     /** Reads one page including its markdown source (id or slug). */
     async getPage(page: number | string): Promise<PageContent> {
-        const detail = await this.pageDetail(page);
+        const detail = await this.getPageDetail(page);
         return {
             id: detail.id ?? 0,
             name: detail.name ?? '',

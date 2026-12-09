@@ -1,4 +1,5 @@
 export { BookstackApiError, BookstackClient } from './lib/client.js';
+export { PageSourceFormat, PageSourceRequest, selectPageSource } from './lib/page-source.js';
 export { Entity, ExportFormat, SearchScope } from './lib/client.js';
 export type {
     BookSummary,
@@ -18,4 +19,5 @@ export {
     DEFAULT_RETRY_MAX_DELAY_MS,
     DEFAULT_TIMEOUT_MS,
 } from './lib/config.js';
+export type { PageDetail, PageSource } from './lib/page-source.js';
 export type { BookstackConfig, ProgressReport } from './lib/config.js';

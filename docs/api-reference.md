@@ -23,6 +23,7 @@ Typed read API (cached per instance):
 | `listBooks()`         | All books as a read-only `BookSummary[]`.                                         |
 | `listAllPages()`      | All pages as a read-only `PageSummary[]`.                                         |
 | `listBookPages(book)` | Pages of one book (id, id as string, or slug); derived from the cached page list. |
+| `getPageDetail(page)` | One page detail (id or slug) as `PageDetail`; cached.                             |
 | `getPage(page)`       | One page (id or slug) as `PageContent`; markdown with html fallback.              |
 | `bookPageTexts(book)` | `PageText[]` of one book; details fetched with bounded concurrency.               |
 | `allPageTexts()`      | `PageText[]` of every page.                                                       |
@@ -31,6 +32,12 @@ Cached reads coalesce concurrent misses, expire after `cacheTtlMs`, and page det
 
 Config access: `currentConfig` returns a snapshot, `setConfig(config)` validates and replaces it, and `clearCache()` drops cached reads. `setConfig` clears caches when the connection target or cache settings change; other settings keep them.
 
+## Page sources
+
+`selectPageSource(detail: PageDetail, requested?: 'markdown' | 'raw' | 'html'): PageSource`
+
+Selects the stored source of a page. Markdown-editor pages expose `markdown`. WYSIWYG pages have no Markdown source, so markdown requests fall back to the stored `raw_html` editor source instead of the rendered `html` view. The result reports the actual `format`, the `content`, the `editor`, and whether a fallback was used. This helper is pure and does not perform a request.
+
 ## Types
 
 - `Entity`: string enum `Book`, `Chapter`, `Page`, `Shelf`
@@ -38,8 +45,12 @@ Config access: `currentConfig` returns a snapshot, `setConfig(config)` validates
 - `SearchScope`: string enum `All`, `Book`, `Chapter`
 - `BookSummary`: `id`, `name`, `slug`, `updatedAt`
 - `PageSummary`: `id`, `name`, `slug`, `updatedAt`, `bookId`
+- `PageDetail`: `id`, `name`, `slug`, `markdown`, `raw_html`, `html`, `editor`, `updated_at`, `revision_count`
 - `PageContent`: `id`, `name`, `slug`, `markdown`
 - `PageText`: `id`, `name`, `slug`, `text`
+- `PageSourceFormat`: `markdown`, `raw_html`, `html`
+- `PageSourceRequest`: `markdown`, `raw`, `html`
+- `PageSource`: `format`, `content`, `editor`, `fallback`
 - `RawResponse`: `data` (Buffer), `contentType`
 - `JsonObject`: loose entity row
 - `BookstackApiError`: `status`, `code`

@@ -14,6 +14,12 @@ Entries expire after `cacheTtlMs` (default five minutes). Page details are bound
 
 `listBookPages` and `bookPageTexts` derive a book's pages from the cached global page list instead of issuing a filtered request per book; `allPageTexts` reads every page from the same list.
 
+## Page sources
+
+`getPageDetail` returns the editor source (`markdown` or `raw_html`), the rendered `html`, the `editor`, and the revision metadata. Page details are cached.
+
+`selectPageSource` turns a detail into a writable source. Markdown pages use `markdown`; WYSIWYG pages fall back to `raw_html`. The rendered `html` view is never selected for editing because BookStack expands page includes and filters editor attributes there. `getPage` keeps the separate readable-text policy: markdown when present, otherwise rendered HTML.
+
 ## Progress
 
 Long-running collection reads (`listAll` and page text loads) call the optional `onProgress` reporter per row with `label`, `done`, and `total`.

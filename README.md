@@ -17,7 +17,7 @@ Caching BookStack REST client for Node.js.
 
 - Token authentication, request timeouts, and configurable 429 retries
 - Per-instance caches with request coalescing, TTL, and a page-detail bound
-- Typed book and page reads with markdown and HTML fallback
+- Typed book and page reads, cached page details, and editor-aware page source selection
 - CRUD support for books, chapters, pages, and shelves
 - Export support for books, chapters, and pages; shelves have no export endpoint
 
